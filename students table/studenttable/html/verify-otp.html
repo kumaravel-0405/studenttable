@@ -1,0 +1,50 @@
+    <!DOCTYPE html>
+    <html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Verify OTP</title>
+        <style>
+            body {
+                font-family: Segoe UI;
+                background: linear-gradient(135deg,#6a11cb,#2575fc);
+                height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                color: white;
+            }
+            .card {
+                background: rgba(255,255,255,0.17);
+                padding: 25px;
+                width: 350px;
+                border-radius: 12px;
+                backdrop-filter: blur(10px);
+            }
+            input, button {
+                width: 100%;
+                padding: 12px;
+                margin-top: 14px;
+                border-radius: 6px;
+                border: none;
+            }
+            button { background: #28a745; color: white; cursor: pointer; }
+        </style>
+    </head>
+
+    <body>
+    <div class="card">
+        <h2>Verify OTP</h2>
+
+        <form action="/auth/verify-otp" method="post">
+            <input type="hidden" name="email" th:value="${email}">
+            
+            <label>Enter OTP</label>
+            <input type="text" name="otp" required maxlength="6">
+
+            <button type="submit">Verify OTP</button>
+        </form>
+
+        <p th:text="${msg}" style="color:yellow;margin-top:10px;"></p>
+    </div>
+    </body>
+    </html>

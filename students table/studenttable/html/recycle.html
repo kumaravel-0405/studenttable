@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Recycle Bin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body{
+font-family:Arial;
+background:#1e1e2f;
+color:white;
+padding:40px;
+margin:0;
+}
+
+/* TOAST */
+
+.toast-container{
+position:fixed;
+top:20px;
+right:20px;
+z-index:9999;
+}
+
+.toast{
+min-width:260px;
+padding:14px 20px;
+margin-bottom:10px;
+border-radius:8px;
+color:white;
+font-weight:bold;
+box-shadow:0 10px 25px rgba(0,0,0,0.4);
+animation:slideIn 0.4s ease, fadeOut 0.4s 3s forwards;
+}
+
+.success{
+background:linear-gradient(135deg,#00c853,#2e7d32);
+}
+
+.error{
+background:linear-gradient(135deg,#ff5252,#c62828);
+}
+
+.info{
+background:linear-gradient(135deg,#2196f3,#0d47a1);
+}
+
+@keyframes slideIn{
+from{
+opacity:0;
+transform:translateX(100%);
+}
+to{
+opacity:1;
+transform:translateX(0);
+}
+}
+
+@keyframes fadeOut{
+to{
+opacity:0;
+transform:translateX(100%);
+}
+}
+
+/* TABLE */
+
+h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:#2c2c3c;
+border-radius:8px;
+overflow:hidden;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #444;
+text-align:center;
+}
+
+th{
+background:#ff5252;
+}
+
+button{
+padding:6px 10px;
+border:none;
+border-radius:4px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.restore{
+background:#4caf50;
+color:white;
+}
+
+.delete{
+background:#ff0000;
+color:white;
+}
+
+a{
+display:block;
+margin-bottom:15px;
+color:#00e5ff;
+text-decoration:none;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+body{
+padding:15px;
+}
+
+table{
+font-size:12px;
+}
+
+.toast-container{
+left:50%;
+transform:translateX(-50%);
+right:auto;
+width:90%;
+}
+
+.toast{
+width:100%;
+text-align:center;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<h2>♻ Recycle Bin</h2>
+
+<a href="studentlist.html">⬅ Back to Student List</a>
+<a href="dashboard.html">⬅ Back to Home Page </a>
+
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>DOB</th>
+<th>Phone</th>
+<th>Dept</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+<script>
+
+/* TOAST FUNCTION */
+
+function showToast(message,type){
+
+let container=document.getElementById("toastContainer")
+
+let toast=document.createElement("div")
+
+toast.className="toast "+type
+
+toast.innerText=message
+
+container.appendChild(toast)
+
+setTimeout(()=>{
+toast.remove()
+},3500)
+
+}
+
+/* DATA */
+
+let recycle = JSON.parse(localStorage.getItem("recycleStudents")) || []
+
+function displayRecycle(){
+
+let table=document.getElementById("tableBody")
+
+table.innerHTML=""
+
+recycle.forEach((s,index)=>{
+
+table.innerHTML += `
+<tr>
+<td>${s.name}</td>
+<td>${s.email}</td>
+<td>${s.dob}</td>
+<td>${s.phone}</td>
+<td>${s.dept}</td>
+
+<td>
+<button class="restore" onclick="restoreStudent(${index})">Restore</button>
+<button class="delete" onclick="permanentDelete(${index})">Delete</button>
+</td>
+</tr>
+`
+
+})
+
+}
+
+/* RESTORE */
+
+function restoreStudent(index){
+
+let students = JSON.parse(localStorage.getItem("students")) || []
+
+students.push(recycle[index])
+
+recycle.splice(index,1)
+
+localStorage.setItem("students",JSON.stringify(students))
+localStorage.setItem("recycleStudents",JSON.stringify(recycle))
+
+showToast("Student Restored Successfully ♻","success")
+
+displayRecycle()
+
+}
+
+/* PERMANENT DELETE */
+
+function permanentDelete(index){
+
+recycle.splice(index,1)
+
+localStorage.setItem("recycleStudents",JSON.stringify(recycle))
+
+showToast("Student Permanently Deleted ❌","error")
+
+displayRecycle()
+
+}
+
+displayRecycle()
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+

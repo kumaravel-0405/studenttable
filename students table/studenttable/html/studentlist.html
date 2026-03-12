@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student List</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#1e1e2f;
+color:white;
+padding:40px;
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:#2c2c3c;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #444;
+text-align:center;
+}
+
+th{
+background:#00c6ff;
+color:black;
+}
+
+button{
+padding:6px 10px;
+border:none;
+border-radius:4px;
+cursor:pointer;
+}
+
+.edit{
+background:#ffc107;
+}
+
+.delete{
+background:#ff5252;
+color:white;
+}
+
+a{
+display:block;
+margin-bottom:15px;
+color:#00c6ff;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Student List</h2>
+
+<a href="dashboard.html">➕ Add New Student</a>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>DOB</th>
+<th>Phone</th>
+<th>Department</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+<script>
+    // details for stored and restrived 
+
+let students=JSON.parse(localStorage.getItem("students")) || []
+
+function displayStudents(){
+
+let table=document.getElementById("tableBody")
+
+table.innerHTML=""
+
+students.forEach((s,index)=>{
+
+table.innerHTML+=`
+<tr>
+<td>${s.name}</td>
+<td>${s.email}</td>
+<td>${s.dob}</td>
+<td>${s.phone}</td>
+<td>${s.dept}</td>
+<td>
+<button onclick="editStudent(${index})">Edit</button>
+<button class="delete" onclick="deleteStudent(${index})">Delete</button>
+</td>
+</tr>
+`
+
+})
+
+}
+
+function deleteStudent(index){
+
+if(confirm("Delete this student?")){
+
+students.splice(index,1)
+
+localStorage.setItem("students",JSON.stringify(students))
+
+displayStudents()
+
+}
+
+}
+
+function editStudent(index){
+
+let s=students[index]
+
+let name=prompt("Edit Name",s.name)
+let email=prompt("Edit Email",s.email)
+
+students[index].name=name
+students[index].email=email
+
+localStorage.setItem("students",JSON.stringify(students))
+
+displayStudents()
+
+}
+
+displayStudents()
+// adddetails then replace for same page 
+
+function editStudent(index){
+
+localStorage.setItem("editIndex", index)
+
+window.location = "editpage.html"
+
+}
+
+// student details delite and restore 
+function deleteStudent(index){
+
+let students = JSON.parse(localStorage.getItem("students")) || []
+let recycle = JSON.parse(localStorage.getItem("recycleStudents")) || []
+
+let deletedStudent = students.splice(index,1)[0]
+
+recycle.push(deletedStudent)
+
+localStorage.setItem("students",JSON.stringify(students))
+localStorage.setItem("recycleStudents",JSON.stringify(recycle))
+
+alert("Student moved to recycle bin")
+
+location.reload()
+
+}
+
+</script>
+
+</body>
+</html>

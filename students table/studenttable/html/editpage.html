@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Edit Student</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body{
+font-family:Arial;
+background:#1e1e2f;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+color:white;
+margin:0;
+}
+
+/* CARD */
+
+.card{
+background:#2c2c3c;
+padding:30px;
+border-radius:10px;
+width:350px;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+}
+
+h2{
+text-align:center;
+margin-bottom:15px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:10px;
+border:none;
+border-radius:5px;
+}
+
+button{
+margin-top:15px;
+padding:12px;
+width:100%;
+background:linear-gradient(135deg,#00c6ff,#0072ff);
+border:none;
+border-radius:5px;
+font-weight:bold;
+cursor:pointer;
+color:white;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+/* ---------- TOAST POPUP ---------- */
+
+.toast-container{
+position:fixed;
+top:20px;
+right:20px;
+z-index:9999;
+}
+
+.toast{
+min-width:250px;
+margin-bottom:10px;
+padding:14px 20px;
+border-radius:8px;
+color:white;
+font-weight:bold;
+box-shadow:0 10px 25px rgba(0,0,0,0.4);
+animation:slideIn 0.4s ease, fadeOut 0.4s 3s forwards;
+}
+
+/* COLORS */
+
+.success{
+background:linear-gradient(135deg,#00c853,#2e7d32);
+}
+
+.error{
+background:linear-gradient(135deg,#ff5252,#b71c1c);
+}
+
+.info{
+background:linear-gradient(135deg,#2196f3,#0d47a1);
+}
+
+/* ANIMATIONS */
+
+@keyframes slideIn{
+from{
+opacity:0;
+transform:translateX(100%);
+}
+to{
+opacity:1;
+transform:translateX(0);
+}
+}
+
+@keyframes fadeOut{
+to{
+opacity:0;
+transform:translateX(100%);
+}
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+.toast-container{
+left:50%;
+transform:translateX(-50%);
+right:auto;
+width:90%;
+}
+
+.toast{
+width:100%;
+text-align:center;
+}
+
+.card{
+width:90%;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="card">
+
+<h2>Edit Student</h2>
+
+<form onsubmit="updateStudent(event)">
+
+<input id="name" placeholder="Student Name">
+
+<input id="email" placeholder="Email">
+
+<input type="date" id="dob">
+
+<input id="phone" placeholder="Phone">
+
+<select id="dept">
+<option>Computer Science</option>
+<option>IT</option>
+<option>Mechanical</option>
+<option>Civil</option>
+</select>
+
+<button type="submit">Update Student</button>
+
+</form>
+
+</div>
+
+<script>
+
+/* ---------- TOAST FUNCTION ---------- */
+
+function showToast(message,type){
+
+let container=document.getElementById("toastContainer")
+
+let toast=document.createElement("div")
+
+toast.className="toast "+type
+
+toast.innerText=message
+
+container.appendChild(toast)
+
+setTimeout(()=>{
+toast.remove()
+},3500)
+
+}
+
+/* ---------- LOAD DATA ---------- */
+
+let students = JSON.parse(localStorage.getItem("students")) || []
+
+let index = localStorage.getItem("editIndex")
+
+let student = students[index]
+
+// Auto fill form
+
+document.getElementById("name").value = student.name
+document.getElementById("email").value = student.email
+document.getElementById("dob").value = student.dob
+document.getElementById("phone").value = student.phone
+document.getElementById("dept").value = student.dept
+
+
+/* ---------- UPDATE STUDENT ---------- */
+
+function updateStudent(e){
+
+e.preventDefault()
+
+students[index] = {
+id:student.id,
+name:document.getElementById("name").value,
+email:document.getElementById("email").value,
+dob:document.getElementById("dob").value,
+phone:document.getElementById("phone").value,
+dept:document.getElementById("dept").value
+}
+
+localStorage.setItem("students", JSON.stringify(students))
+
+showToast("Student Updated Successfully 🎉","success")
+
+setTimeout(()=>{
+window.location="studentlist.html"
+},2000)
+
+}
+
+</script>
+
+</body>
+</html>

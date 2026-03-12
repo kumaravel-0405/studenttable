@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Segoe UI",sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+background:linear-gradient(rgba(0,0,0,0.65),rgba(0,0,0,0.65)),
+url("https://images.unsplash.com/photo-1521737604893-d14cc237f11d");
+background-size:cover;
+background-position:center;
+}
+
+/* CARD */
+
+.card{
+width:100%;
+max-width:900px;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(12px);
+padding:35px;
+border-radius:18px;
+box-shadow:0 20px 40px rgba(0,0,0,0.4);
+}
+
+h2{
+text-align:center;
+color:white;
+margin-bottom:25px;
+}
+
+/* FORM GRID */
+
+form{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:18px;
+}
+
+/* FIELD */
+
+.field{
+display:flex;
+flex-direction:column;
+}
+
+label{
+color:white;
+margin-bottom:6px;
+font-size:14px;
+}
+
+input,select{
+padding:12px;
+border:none;
+border-radius:8px;
+outline:none;
+transition:0.3s;
+}
+
+input:focus,select:focus{
+transform:scale(1.03);
+box-shadow:0 0 10px rgba(0,229,255,0.6);
+}
+
+/* ERROR */
+
+.error{
+color:#ff5252;
+font-size:12px;
+margin-top:3px;
+}
+
+/* BUTTON */
+
+.buttons{
+grid-column:1/-1;
+}
+
+button{
+width:100%;
+padding:14px;
+border:none;
+border-radius:10px;
+background:linear-gradient(135deg,#00e5ff,#00796b);
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.04);
+}
+
+/* LINKS */
+
+.links{
+grid-column:1/-1;
+text-align:center;
+margin-top:10px;
+}
+
+.links a{
+color:#00e5ff;
+margin:0 10px;
+text-decoration:none;
+font-weight:500;
+}
+
+.links button{
+margin-top:10px;
+width:auto;
+padding:10px 20px;
+}
+
+/* TOAST */
+
+.toast-container{
+position:fixed;
+top:20px;
+right:20px;
+z-index:9999;
+}
+
+.toast{
+min-width:260px;
+padding:14px 20px;
+margin-bottom:10px;
+border-radius:8px;
+color:white;
+font-weight:600;
+animation:slideIn 0.4s ease, fadeOut 0.4s 3s forwards;
+}
+
+.success{
+background:linear-gradient(135deg,#00c853,#2e7d32);
+}
+
+.error-toast{
+background:linear-gradient(135deg,#ff5252,#b71c1c);
+}
+
+@keyframes slideIn{
+from{opacity:0;transform:translateX(100%);}
+to{opacity:1;transform:translateX(0);}
+}
+
+@keyframes fadeOut{
+to{opacity:0;transform:translateX(100%);}
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+.card{
+padding:25px;
+}
+
+form{
+grid-template-columns:1fr;
+}
+
+h2{
+font-size:22px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="card">
+
+<h2>👨‍🎓 Add Student</h2>
+
+<form id="studentForm" onsubmit="return saveStudent()">
+
+<div class="field">
+<label>Student Name</label>
+<input id="name" placeholder="Enter student name">
+<span class="error" id="nameError"></span>
+</div>
+
+<div class="field">
+<label>Email</label>
+<input id="email" placeholder="Enter email">
+<span class="error" id="emailError"></span>
+</div>
+
+<div class="field">
+<label>Date of Birth</label>
+<input type="date" id="dob">
+<span class="error" id="dobError"></span>
+</div>
+
+<div class="field">
+<label>Phone</label>
+<input id="phone" placeholder="Enter phone">
+<span class="error" id="phoneError"></span>
+</div>
+
+<div class="field">
+<label>Department</label>
+<select id="dept">
+<option value="">Select Department</option>
+<option>Computer Science</option>
+<option>IT</option>
+<option>Mechanical</option>
+<option>Civil</option>
+</select>
+<span class="error" id="deptError"></span>
+</div>
+
+<div class="buttons">
+<button type="submit">➕ Add Student</button>
+</div>
+
+<div class="links">
+<a href="studentlist.html">📋 Student List</a>
+<a href="recycle.html">♻ Recycle</a>
+
+<button type="button" onclick="logout()">Logout</button>
+</div>
+
+</form>
+
+</div>
+
+<script>
+
+/* LOGIN CHECK */
+
+let loggedUser = JSON.parse(localStorage.getItem("loggedUser"))
+
+if(!loggedUser){
+window.location="login.html"
+}
+
+/* TOAST */
+
+function showToast(message,type){
+
+let container=document.getElementById("toastContainer")
+
+let toast=document.createElement("div")
+
+toast.className="toast "+type
+
+toast.innerText=message
+
+container.appendChild(toast)
+
+setTimeout(()=>{
+toast.remove()
+},3000)
+
+}
+
+/* SAVE STUDENT */
+
+function saveStudent(){
+
+let valid=true
+
+let name=document.getElementById("name").value.trim()
+let email=document.getElementById("email").value.trim()
+let dob=document.getElementById("dob").value
+let phone=document.getElementById("phone").value.trim()
+let dept=document.getElementById("dept").value
+
+document.getElementById("nameError").innerText=""
+document.getElementById("emailError").innerText=""
+document.getElementById("dobError").innerText=""
+document.getElementById("phoneError").innerText=""
+document.getElementById("deptError").innerText=""
+
+let nameRegex=/^[A-Za-z\s]{3,30}$/
+let emailRegex=/^[^\s@]+@[^\s@]+\.[^\s@]+$/
+let phoneRegex=/^[6-9]\d{9}$/
+
+if(!nameRegex.test(name)){
+document.getElementById("nameError").innerText="Enter valid name"
+valid=false
+}
+
+if(!emailRegex.test(email)){
+document.getElementById("emailError").innerText="Enter valid email"
+valid=false
+}
+
+if(dob===""){
+document.getElementById("dobError").innerText="Select DOB"
+valid=false
+}
+
+if(!phoneRegex.test(phone)){
+document.getElementById("phoneError").innerText="Enter valid phone"
+valid=false
+}
+
+if(dept===""){
+document.getElementById("deptError").innerText="Select department"
+valid=false
+}
+
+if(!valid){
+showToast("Please fill correct details","error-toast")
+return false
+}
+
+/* SAVE DATA */
+
+let students=JSON.parse(localStorage.getItem("students")) || []
+
+let student={
+id:Date.now(),
+name:name,
+email:email,
+dob:dob,
+phone:phone,
+dept:dept
+}
+
+students.push(student)
+
+localStorage.setItem("students",JSON.stringify(students))
+
+showToast("Student Added Successfully 🎉","success")
+
+document.getElementById("studentForm").reset()
+
+return false
+
+}
+
+/* LOGOUT */
+
+function logout(){
+
+localStorage.removeItem("loggedUser")
+
+showToast("Logged Out","success")
+
+setTimeout(()=>{
+window.location="login.html"
+},1000)
+
+}
+
+</script>
+
+</body>
+</html>
+
+
+
+
+

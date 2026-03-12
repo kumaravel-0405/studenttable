@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Login Page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Segoe UI",sans-serif;
+}
+
+/* BACKGROUND */
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(270deg,#6a11cb,#2575fc,#00c6ff);
+background-size:400% 400%;
+animation:gradientMove 8s ease infinite;
+}
+
+/* ANIMATION */
+
+@keyframes gradientMove{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+/* LOGIN CARD */
+
+.login-container{
+width:380px;
+padding:35px;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(15px);
+border-radius:20px;
+box-shadow:0 15px 35px rgba(0,0,0,0.3);
+color:white;
+transition:0.3s;
+}
+
+.login-container:hover{
+transform:translateY(-5px);
+}
+
+/* TITLE */
+
+h2{
+text-align:center;
+margin-bottom:25px;
+}
+
+/* INPUT */
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:12px;
+border-radius:10px;
+border:none;
+outline:none;
+transition:0.3s;
+}
+
+input:focus{
+transform:scale(1.03);
+box-shadow:0 0 8px #00e5ff;
+}
+
+/* PASSWORD BOX */
+
+.password-box{
+position:relative;
+}
+
+.toggle{
+position:absolute;
+right:12px;
+top:12px;
+cursor:pointer;
+color:#333;
+}
+
+/* BUTTON */
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:linear-gradient(135deg,#00e5ff,#00bcd4);
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+box-shadow:0 0 12px #00e5ff;
+}
+
+/* LINKS */
+
+.register{
+text-align:center;
+margin-top:12px;
+}
+
+.register a{
+color:white;
+margin:0 6px;
+text-decoration:none;
+font-size:14px;
+}
+
+.register a:hover{
+text-decoration:underline;
+}
+
+/* TOAST */
+
+.toast-container{
+position:fixed;
+top:20px;
+right:20px;
+z-index:9999;
+}
+
+.toast{
+padding:14px 20px;
+margin-bottom:10px;
+border-radius:8px;
+color:white;
+font-weight:bold;
+box-shadow:0 8px 20px rgba(0,0,0,0.3);
+animation:slideIn 0.4s ease, fadeOut 0.4s 3s forwards;
+}
+
+.success{
+background:linear-gradient(135deg,#00c853,#2e7d32);
+}
+
+.error{
+background:linear-gradient(135deg,#ff5252,#b71c1c);
+}
+
+@keyframes slideIn{
+from{opacity:0;transform:translateX(100%);}
+to{opacity:1;transform:translateX(0);}
+}
+
+@keyframes fadeOut{
+to{opacity:0;transform:translateX(100%);}
+}
+
+/* TABLET */
+
+@media(max-width:768px){
+
+.login-container{
+width:90%;
+padding:30px;
+}
+
+}
+
+/* MOBILE */
+
+@media(max-width:480px){
+
+h2{
+font-size:22px;
+}
+
+input{
+padding:10px;
+}
+
+button{
+padding:10px;
+}
+
+.register a{
+display:block;
+margin-top:5px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="login-container">
+
+<h2>Login</h2>
+
+<form onsubmit="loginUser(event)">
+
+<input type="email" id="email" placeholder="Enter Email" required>
+
+<div class="password-box">
+<input type="password" id="password" placeholder="Enter Password" required>
+<span class="toggle" onclick="togglePassword()">👁</span>
+</div>
+
+<button type="submit">Login</button>
+
+<div class="register">
+<a href="register.html">Create Account</a>
+<a href="forgot-password.html">Forgot Password</a>
+</div>
+
+</form>
+
+</div>
+
+<script>
+
+/* PASSWORD TOGGLE */
+
+function togglePassword(){
+let pass=document.getElementById("password")
+pass.type = pass.type === "password" ? "text" : "password"
+}
+
+/* TOAST */
+
+function showToast(message,type){
+
+let container=document.getElementById("toastContainer")
+
+let toast=document.createElement("div")
+
+toast.className="toast "+type
+
+toast.innerText=message
+
+container.appendChild(toast)
+
+setTimeout(()=>{
+toast.remove()
+},3000)
+
+}
+
+/* LOGIN MULTIPLE USERS */
+
+function loginUser(e){
+
+e.preventDefault()
+
+let email=document.getElementById("email").value
+let password=document.getElementById("password").value
+
+let users = JSON.parse(localStorage.getItem("users")) || []
+
+let validUser = users.find(user => user.email === email && user.password === password)
+
+if(validUser){
+
+localStorage.setItem("loggedUser", JSON.stringify(validUser))
+
+showToast("Login Successful 🎉","success")
+
+setTimeout(()=>{
+window.location="dashboard.html"
+},1500)
+
+}else{
+
+showToast("Invalid Email or Password","error")
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
+
